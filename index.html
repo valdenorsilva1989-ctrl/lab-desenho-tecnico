@@ -3,747 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Laboratório Virtual de Desenho Técnico - 1º Diedro & ABNT</title>
+<title>Laboratório Virtual de Desenho Técnico Mecânico (Offline)</title>
 <style>
   :root {
     --bg: #0f172a;
     --panel: #1e293b;
-    --border: #334155;
-    --accent: #38bdf8;
-    --accent-hover: #0284c7;
+    --panel-light: #334155;
+    --border: #475569;
     --text: #f8fafc;
     --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
     --success: #22c55e;
     --warning: #f59e0b;
+    --danger: #ef4444;
+    --paper: #ffffff;
+    --ink: #0f172a;
   }
-  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
-  header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
-  .badge { background: #0369a1; padding: 4px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 600; }
-  main { display: grid; grid-template-columns: 330px 1fr 360px; gap: 14px; padding: 14px; flex: 1; }
-  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-  .card h2 { margin: 0 0 6px 0; font-size: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; color: var(--accent); }
-  .theory-box { background: #0f172a; border-left: 3px solid var(--accent); padding: 10px; border-radius: 4px; font-size: 0.85rem; line-height: 1.45; }
-  .theory-box strong { color: var(--accent); }
-  label { font-size: 0.82rem; color: var(--muted); display: block; margin-bottom: 3px; }
-  select, input[type="text"], input[type="number"], input[type="range"] {
-    width: 100%; background: #0f172a; border: 1px solid var(--border); color: var(--text);
-    padding: 6px 8px; border-radius: 5px; font-size: 0.86rem;
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+  header {
+    background: #020617; border-bottom: 2px solid var(--accent); padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
   }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  header h1 { font-size: 1.25rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--panel-light); color: #e2e8f0; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); }
+  nav {
+    display: flex; gap: 8px; background: var(--panel); padding: 10px 24px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--panel-light); }
+  .tab-btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+  main { flex: 1; padding: 20px 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card h2 { font-size: 1.05rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card h3 { font-size: 0.95rem; color: #e2e8f0; }
+  p, li { font-size: 0.9rem; line-height: 1.55; color: #cbd5e1; }
+  ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .step-box {
+    background: #0f172a; border-left: 4px solid var(--accent); padding: 12px; border-radius: 6px;
+  }
+  .step-box strong { color: var(--accent); display: block; margin-bottom: 4px; }
   .btn {
-    background: var(--accent); color: #0f172a; border: none; padding: 9px 12px; border-radius: 6px;
-    font-weight: 700; cursor: pointer; font-size: 0.86rem; transition: 0.15s; text-align: center;
+    background: var(--accent-dark); color: #fff; border: none; padding: 9px 14px; border-radius: 6px;
+    cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.15s; text-align: center;
   }
-  .btn:hover { background: var(--accent-hover); color: #fff; }
-  .btn-secondary { background: #334155; color: #f8fafc; }
-  .btn-secondary:hover { background: #475569; }
-  .btn-success { background: var(--success); color: #052e16; }
-  .btn-success:hover { background: #16a34a; color: #fff; }
-  .canvas-wrap { background: #090d16; border: 1px solid var(--border); border-radius: 6px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-  canvas { display: block; max-width: 100%; }
-  .controls-bar { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-  .challenge-status { padding: 8px 10px; border-radius: 6px; font-size: 0.84rem; background: #0f172a; border: 1px solid var(--border); }
-  .status-ok { border-color: var(--success); color: #86efac; }
-  .status-pending { border-color: var(--warning); color: #fde68a; }
-  .tabs { display: flex; gap: 6px; }
-  .tab { flex: 1; padding: 7px; background: #0f172a; border: 1px solid var(--border); color: var(--muted); border-radius: 5px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
-  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
-  .hidden { display: none !important; }
-  .legend-note { font-size: 0.78rem; color: var(--muted); }
-
-  /* Estilo de Impressão para Prancha A4 ABNT */
-  @media print {
-    body * { visibility: hidden; }
-    #abnt-sheet-container, #abnt-sheet-container * { visibility: visible; }
-    #abnt-sheet-container {
-      position: fixed; left: 0; top: 0; width: 100%; height: 100%;
-      background: #fff !important; color: #000 !important; padding: 0; margin: 0;
-    }
-    #sheetCanvas { width: 100% !important; height: auto !important; border: none !important; }
+  .btn:hover { background: var(--accent); color: #020617; }
+  .btn-secondary { background: var(--panel-light); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #475569; color: #fff; }
+  .btn-success { background: #15803d; color: #fff; }
+  .btn-success:hover { background: var(--success); color: #020617; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  canvas {
+    background: #020617; border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block;
+  }
+  #guideCanvas, #modelCanvas {
+    touch-action: none;
+    cursor: grab;
+  }
+  #guideCanvas:active, #modelCanvas:active {
+    cursor: grabbing;
+  }
+  .control-row { display: flex; flex-direction: column; gap: 4px; }
+  .control-row label { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="text"], input[type="number"], select {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 8px 10px;
+    border-radius: 6px; font-size: 0.88rem; width: 100%;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .status-pill {
+    padding: 10px 12px; border-radius: 6px; font-size: 0.88rem; font-weight: 600;
+    background: #0f172a; border: 1px solid var(--border);
+  }
+  .status-ok { border-color: var(--success); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+  .status-warn { border-color: var(--warning); color: #fde047; background: rgba(245, 158, 11, 0.1); }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+  .line-sample { width: 36px; height: 0; border-top: 3px solid #fff; }
+  .line-hidden { border-top: 2px dashed #38bdf8; }
+  .sheet-preview-wrap {
+    background: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+    overflow-x: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  #abntCanvas {
+    background: #ffffff; border: 2px solid #000; max-width: 100%; height: auto;
+  }
+  footer {
+    text-align: center; padding: 14px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 24px;
   }
 </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <h1>Laboratório Virtual de Desenho Técnico Mecânico</h1>
-    <span style="font-size:0.8rem; color:var(--muted);">Projeção Ortogonal (1º Diedro — ABNT NBR 10067) &bull; Modelagem 3D Offline</span>
+  <h1>📐 Laboratório Virtual de Desenho Técnico Mecânico</h1>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <span class="badge">1º Diedro (ABNT NBR 10067)</span>
+    <span class="badge">Legenda Padrão ABNT</span>
+    <span class="badge">PC & Celular</span>
   </div>
-  <span class="badge">Modo Sala de Aula Offline</span>
 </header>
 
+<nav>
+  <button class="tab-btn active" onclick="openTab('tab-guia', this)">1. Guia Didático Passo a Passo</button>
+  <button class="tab-btn" onclick="openTab('tab-3d', this)">2. Desafios Guiados de Modelagem 3D</button>
+  <button class="tab-btn" onclick="openTab('tab-abnt', this)">3. Folha & Exportação Padrão ABNT</button>
+</nav>
+
 <main>
-  <!-- COLUNA 1: TEORIA E DESAFIOS GUIADOS -->
-  <section class="card">
-    <h2>1. Guia Didático & Ordem de Serviço</h2>
-    
-    <div class="tabs">
-      <button class="tab active" onclick="switchLeftTab('desafios', this)">Desafios (O.S.)</button>
-      <button class="tab" onclick="switchLeftTab('teoria', this)">Explicação 1º Diedro</button>
-    </div>
-
-    <div id="tab-desafios">
-      <label for="challengeSelect">Selecione a Peça da Apostila / O.S.:</label>
-      <select id="challengeSelect" onchange="loadChallenge()">
-        <option value="0">O.S. 01 — Bloco Prismático Simples</option>
-        <option value="1">O.S. 02 — Calço Escalonado (Degrau)</option>
-        <option value="2">O.S. 03 — Cantoneira em "L" Nervurada</option>
-        <option value="3">O.S. 04 — Guia com Rasgo Passante (U)</option>
-        <option value="4">O.S. 05 — Mancal Chanfrado (Rampa)</option>
-      </select>
-
-      <div class="theory-box" style="margin-top:10px;" id="challengeDesc"></div>
-
-      <div id="challengeFeedback" class="challenge-status status-pending" style="margin-top:10px;">
-        Ajuste as dimensões e feições no painel central para cumprir a Ordem de Serviço.
+  <!-- ABA 1: GUIA DIDÁTICO -->
+  <section id="tab-guia" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Como Ler e Interpretar Vistas (1º Diedro)</h2>
+        <p>No Brasil (norma <strong>ABNT NBR 10067</strong>), utilizamos o <strong>1º Diedro</strong>. Imagine que a peça está suspensa entre o observador e o plano de projeção:</p>
+        <div class="step-box">
+          <strong>Passo 1 — Vista Frontal (Elevação)</strong>
+          É a vista principal, escolhida por mostrar o maior número de detalhes e a posição de trabalho da peça.
+        </div>
+        <div class="step-box">
+          <strong>Passo 2 — Vista Superior (Planta)</strong>
+          Observada de cima para baixo e desenhada <strong>abaixo</strong> da Vista Frontal. Mostra largura e profundidade.
+        </div>
+        <div class="step-box">
+          <strong>Passo 3 — Vista Lateral Esquerda</strong>
+          Observada da esquerda para a direita e desenhada à <strong>direita</strong> da Vista Frontal. Mostra altura e profundidade.
+        </div>
+        <h3>Tipos de Linhas (NBR 8403)</h3>
+        <div class="legend-item"><span class="line-sample"></span> <strong>Contínua Larga:</strong> Arestas e contornos visíveis.</div>
+        <div class="legend-item"><span class="line-sample line-hidden"></span> <strong>Tracejada Estreita:</strong> Arestas e furos ocultos (não visíveis).</div>
+        <div class="legend-item"><span class="line-sample" style="border-top: 2px dotted #f59e0b;"></span> <strong>Traço e Ponto:</strong> Linhas de centro e simetria.</div>
+        <div class="btn-group">
+          <button class="btn" onclick="setGuidePiece('degrau')">Peça A: Bloco Escalonado</button>
+          <button class="btn btn-secondary" onclick="setGuidePiece('furo')">Peça B: Mancal com Furo</button>
+          <button class="btn btn-secondary" onclick="setGuidePiece('rasgo')">Peça C: Guia em U</button>
+        </div>
       </div>
 
-      <button class="btn btn-secondary" style="width:100%; margin-top:8px;" onclick="applySolutionHint()">
-        Preencher Medidas da O.S. Automaticamente
-      </button>
-    </div>
-
-    <div id="tab-teoria" class="hidden">
-      <div class="theory-box">
-        <p><strong>1. O que é o 1º Diedro (Norma ABNT)?</strong><br>
-        No Brasil (ABNT NBR 10067), o objeto fica <em>entre</em> o observador e o plano de projeção. Imagine projetar a sombra da peça na parede atrás dela:</p>
-        <ul style="padding-left:18px; margin:6px 0;">
-          <li><strong>Vista Frontal (VF):</strong> É a vista principal, posicionada no canto superior esquerdo.</li>
-          <li><strong>Vista Superior (VS):</strong> Olhando de cima, é rebatida <em>abaixo</em> da Vista Frontal.</li>
-          <li><strong>Vista Lateral Esquerda (VLE):</strong> Olhando da esquerda, é rebatida à <em>direita</em> da Vista Frontal.</li>
-        </ul>
-        <p><strong>2. Tipos de Linhas (NBR 8403):</strong><br>
-        &bull; <em>Contínua Larga:</em> Arestas e contornos visíveis.<br>
-        &bull; <em>Tracejada Estreita:</em> Arestas e contornos não visíveis (ocultos).<br>
-        &bull; <em>Contínua Estreita:</em> Linhas de cota e chamadas.</p>
+      <div class="card">
+        <h2>Visualizador Sincronizado: Modelo 3D ↔ Projeções Ortogonais</h2>
+        <p>Arraste com o <strong>dedo (celular)</strong> ou <strong>mouse (PC)</strong> sobre o desenho, ou use o controle abaixo para girar a peça em 3D.</p>
+        <div class="control-row">
+          <label><span>Ângulo de Rotação 3D</span><span id="guideAngleVal">35°</span></label>
+          <input type="range" id="guideAngle" min="-180" max="180" value="35" oninput="drawGuideCanvas()">
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="toggleHiddenLines()">Alternar Linhas Tracejadas (Ocultas)</button>
+          <button class="btn btn-secondary" onclick="toggleDimensions()">Alternar Cotas Básicas</button>
+        </div>
+        <canvas id="guideCanvas" width="860" height="460"></canvas>
       </div>
     </div>
   </section>
 
-  <!-- COLUNA 2: MODELADOR 3D PARAMÉTRICO INTERATIVO -->
-  <section class="card">
-    <h2>2. Modelador 3D Interativo (Arraste para Girar)</h2>
-    <div class="canvas-wrap">
-      <canvas id="canvas3d" width="540" height="340"></canvas>
-    </div>
-    <div class="controls-bar">
-      <button class="btn btn-secondary" onclick="setCamera(0.6, -0.5)">Isométrica</button>
-      <button class="btn btn-secondary" onclick="setCamera(0, 0)">Frontal</button>
-      <button class="btn btn-secondary" onclick="setCamera(0, -1.57)">Superior</button>
-      <button class="btn btn-secondary" onclick="setCamera(1.57, 0)">Lateral Esq.</button>
-      <label style="display:flex; align-items:center; gap:5px; margin:0 0 0 8px; cursor:pointer; color:#f8fafc;">
-        <input type="checkbox" id="showHidden3d" checked onchange="renderAll()"> Mostrar Arestas Ocultas
-      </label>
-    </div>
-
-    <div class="row" style="margin-top:6px;">
-      <div>
-        <label>Comprimento (L) [mm]: <strong id="valL">80</strong></label>
-        <input type="range" id="paramL" min="40" max="120" step="5" value="80" oninput="onParamChange()">
-      </div>
-      <div>
-        <label>Altura (H) [mm]: <strong id="valH">50</strong></label>
-        <input type="range" id="paramH" min="30" max="90" step="5" value="50" oninput="onParamChange()">
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label>Profundidade (P) [mm]: <strong id="valP">40</strong></label>
-        <input type="range" id="paramP" min="20" max="80" step="5" value="40" oninput="onParamChange()">
-      </div>
-      <div>
-        <label>Operação Geométrica (Feição):</label>
-        <select id="paramFeature" onchange="onParamChange()">
-          <option value="box">Bloco Maciço</option>
-          <option value="step">Rebaixo / Degrau Superior</option>
-          <option value="lshape">Perfil em "L"</option>
-          <option value="slot">Rasgo Central em "U"</option>
-          <option value="chamfer">Chanfro Inclinado</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="row" id="subParamRow">
-      <div>
-        <label>Largura do Corte / Rebaixo [mm]: <strong id="valCutW">30</strong></label>
-        <input type="range" id="paramCutW" min="10" max="80" step="5" value="30" oninput="onParamChange()">
-      </div>
-      <div>
-        <label>Profundidade do Corte [mm]: <strong id="valCutH">20</strong></label>
-        <input type="range" id="paramCutH" min="10" max="60" step="5" value="20" oninput="onParamChange()">
-      </div>
-    </div>
-  </section>
-
-  <!-- COLUNA 3: PROJEÇÕES ORTOGONAIS & EXPORTAÇÃO ABNT -->
-  <section class="card">
-    <h2>3. Prancha Técnica ABNT (1º Diedro)</h2>
-    
-    <div class="row">
-      <div>
-        <label>Nome do Aluno:</label>
-        <input type="text" id="metaAluno" placeholder="Ex: João Silva" oninput="renderSheet()">
-      </div>
-      <div>
-        <label>Turma / Curso:</label>
-        <input type="text" id="metaTurma" placeholder="Ex: Mecânica 2026" oninput="renderSheet()">
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label>Título da Peça:</label>
-        <input type="text" id="metaTitulo" value="BLOCO PRISMÁTICO" oninput="renderSheet()">
-      </div>
-      <div>
-        <label>Material / Escala:</label>
-        <input type="text" id="metaMat" value="AÇO SAE 1020 | 1:1" oninput="renderSheet()">
-      </div>
-    </div>
-
-    <div class="row">
-      <div>
-        <label>Data:</label>
-        <input type="text" id="metaData" oninput="renderSheet()">
-      </div>
-      <div>
-        <label>Nº Desenho / Folha:</label>
-        <input type="text" id="metaNum" value="DES-001 | A4" oninput="renderSheet()">
-      </div>
-    </div>
-
-    <div id="abnt-sheet-container" class="canvas-wrap" style="background:#fff; padding:4px;">
-      <canvas id="sheetCanvas" width="842" height="595"></canvas>
-    </div>
-
-    <div class="row">
-      <button class="btn btn-success" onclick="exportPNG()">Baixar Prancha PNG</button>
-      <button class="btn" onclick="window.print()">Imprimir / Salvar PDF</button>
-    </div>
-    <span class="legend-note">Legenda formatada conforme NBR 10582 e símbolo do 1º diedro (NBR 10067).</span>
-  </section>
-</main>
-
-<script>
-// ================= DADOS DOS DESAFIOS DA APOSTILA / O.S. =================
-const CHALLENGES = [
-  {
-    title: "BLOCO PRISMÁTICO SIMPLES",
-    desc: "<strong>Objetivo O.S. 01:</strong> Modele um bloco maciço de base retangular para calibrar as três vistas principais.<br>&bull; Comprimento (L): <strong>80 mm</strong><br>&bull; Altura (H): <strong>50 mm</strong><br>&bull; Profundidade (P): <strong>40 mm</strong><br>&bull; Operação: <strong>Bloco Maciço</strong>",
-    L: 80, H: 50, P: 40, feature: "box", cutW: 30, cutH: 20
-  },
-  {
-    title: "CALÇO ESCALONADO",
-    desc: "<strong>Objetivo O.S. 02:</strong> Crie um calço com degrau superior para apoiar eixos.<br>&bull; L: <strong>90 mm</strong> | H: <strong>60 mm</strong> | P: <strong>40 mm</strong><br>&bull; Operação: <strong>Rebaixo / Degrau Superior</strong><br>&bull; Largura do Corte: <strong>40 mm</strong> | Profundidade: <strong>25 mm</strong>",
-    L: 90, H: 60, P: 40, feature: "step", cutW: 40, cutH: 25
-  },
-  {
-    title: "CANTONEIRA EM L",
-    desc: "<strong>Objetivo O.S. 03:</strong> Modele uma cantoneira estrutural em perfil L.<br>&bull; L: <strong>85 mm</strong> | H: <strong>70 mm</strong> | P: <strong>50 mm</strong><br>&bull; Operação: <strong>Perfil em L</strong><br>&bull; Largura do Corte: <strong>60 mm</strong> | Profundidade: <strong>45 mm</strong>",
-    L: 85, H: 70, P: 50, feature: "lshape", cutW: 60, cutH: 45
-  },
-  {
-    title: "GUIA COM RASGO EM U",
-    desc: "<strong>Objetivo O.S. 04:</strong> Modele uma guia deslizante com rasgo central passante.<br>&bull; L: <strong>100 mm</strong> | H: <strong>55 mm</strong> | P: <strong>45 mm</strong><br>&bull; Operação: <strong>Rasgo Central em U</strong><br>&bull; Largura do Corte: <strong>40 mm</strong> | Profundidade: <strong>25 mm</strong>",
-    L: 100, H: 55, P: 45, feature: "slot", cutW: 40, cutH: 25
-  },
-  {
-    title: "MANCAL CHANFRADO",
-    desc: "<strong>Objetivo O.S. 05:</strong> Modele uma peça com superfície inclinada (chanfro) para observar a deformação aparente nas vistas.<br>&bull; L: <strong>90 mm</strong> | H: <strong>60 mm</strong> | P: <strong>40 mm</strong><br>&bull; Operação: <strong>Chanfro Inclinado</strong><br>&bull; Largura do Corte: <strong>45 mm</strong> | Profundidade: <strong>30 mm</strong>",
-    L: 90, H: 60, P: 40, feature: "chamfer", cutW: 45, cutH: 30
-  }
-];
-
-// ================= ESTADO DA APLICAÇÃO =================
-let state = {
-  L: 80, H: 50, P: 40,
-  feature: "box",
-  cutW: 30, cutH: 20,
-  rotY: 0.6, rotX: -0.45
-};
-
-// Inicializar data atual
-document.getElementById("metaData").value = new Date().toLocaleDateString("pt-BR");
-
-function switchLeftTab(tabName, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  btn.classList.add("active");
-  document.getElementById("tab-desafios").classList.toggle("hidden", tabName !== "desafios");
-  document.getElementById("tab-teoria").classList.toggle("hidden", tabName !== "teoria");
-}
-
-function loadChallenge() {
-  const idx = parseInt(document.getElementById("challengeSelect").value);
-  const ch = CHALLENGES[idx];
-  document.getElementById("challengeDesc").innerHTML = ch.desc;
-  document.getElementById("metaTitulo").value = ch.title;
-  validateChallenge();
-  renderAll();
-}
-
-function applySolutionHint() {
-  const idx = parseInt(document.getElementById("challengeSelect").value);
-  const ch = CHALLENGES[idx];
-  document.getElementById("paramL").value = ch.L;
-  document.getElementById("paramH").value = ch.H;
-  document.getElementById("paramP").value = ch.P;
-  document.getElementById("paramFeature").value = ch.feature;
-  document.getElementById("paramCutW").value = ch.cutW;
-  document.getElementById("paramCutH").value = ch.cutH;
-  onParamChange();
-}
-
-function onParamChange() {
-  state.L = parseInt(document.getElementById("paramL").value);
-  state.H = parseInt(document.getElementById("paramH").value);
-  state.P = parseInt(document.getElementById("paramP").value);
-  state.feature = document.getElementById("paramFeature").value;
-  
-  // Limitar cortes para não ultrapassar dimensões externas
-  const maxCutW = state.L - 10;
-  const maxCutH = state.H - 10;
-  const cutWInput = document.getElementById("paramCutW");
-  const cutHInput = document.getElementById("paramCutH");
-  cutWInput.max = maxCutW;
-  cutHInput.max = maxCutH;
-  if (parseInt(cutWInput.value) > maxCutW) cutWInput.value = maxCutW;
-  if (parseInt(cutHInput.value) > maxCutH) cutHInput.value = maxCutH;
-
-  state.cutW = parseInt(cutWInput.value);
-  state.cutH = parseInt(cutHInput.value);
-
-  document.getElementById("valL").textContent = state.L;
-  document.getElementById("valH").textContent = state.H;
-  document.getElementById("valP").textContent = state.P;
-  document.getElementById("valCutW").textContent = state.cutW;
-  document.getElementById("valCutH").textContent = state.cutH;
-
-  document.getElementById("subParamRow").style.opacity = state.feature === "box" ? "0.35" : "1";
-
-  validateChallenge();
-  renderAll();
-}
-
-function validateChallenge() {
-  const idx = parseInt(document.getElementById("challengeSelect").value);
-  const ch = CHALLENGES[idx];
-  const fb = document.getElementById("challengeFeedback");
-  const matchDims = state.L === ch.L && state.H === ch.H && state.P === ch.P && state.feature === ch.feature;
-  const matchCut = ch.feature === "box" || (state.cutW === ch.cutW && state.cutH === ch.cutH);
-
-  if (matchDims && matchCut) {
-    fb.className = "challenge-status status-ok";
-    fb.innerHTML = "<strong>Ordem de Serviço Concluída!</strong> Todas as cotas e feições estão corretas. Preencha seu nome e exporte a prancha ABNT.";
-  } else {
-    fb.className = "challenge-status status-pending";
-    fb.innerHTML = "<strong>Em andamento:</strong> Ajuste os controles deslizantes para atingir as medidas da O.S. selecionada.";
-  }
-}
-
-// ================= MOTOR 3D WIREFRAME / SÓLIDO LEVE =================
-function getModelGeometry() {
-  const { L, H, P, feature, cutW, cutH } = state;
-  // Perfil 2D no plano XY (x: 0..L, y: 0..H), extrudado em Z (0..P)
-  let poly = [];
-  if (feature === "box") {
-    poly = [[0,0], [L,0], [L,H], [0,H]];
-  } else if (feature === "step" || feature === "lshape") {
-    poly = [[0,0], [L,0], [L, H - cutH], [L - cutW, H - cutH], [L - cutW, H], [0, H]];
-  } else if (feature === "slot") {
-    const x1 = (L - cutW) / 2;
-    const x2 = x1 + cutW;
-    poly = [[0,0], [L,0], [L,H], [x2,H], [x2, H - cutH], [x1, H - cutH], [x1, H], [0,H]];
-  } else if (feature === "chamfer") {
-    poly = [[0,0], [L,0], [L, H - cutH], [L - cutW, H], [0, H]];
-  }
-
-  const vertices = [];
-  const edges = [];
-  const n = poly.length;
-
-  // Face frontal (z = P/2) e traseira (z = -P/2), centralizadas na origem
-  const cx = L / 2, cy = H / 2, cz = P / 2;
-  for (let i = 0; i < n; i++) {
-    vertices.push({ x: poly[i][0] - cx, y: poly[i][1] - cy, z: cz });
-  }
-  for (let i = 0; i < n; i++) {
-    vertices.push({ x: poly[i][0] - cx, y: poly[i][1] - cy, z: -cz });
-  }
-
-  for (let i = 0; i < n; i++) {
-    const next = (i + 1) % n;
-    edges.push([i, next]);         // Frente
-    edges.push([i + n, next + n]); // Trás
-    edges.push([i, i + n]);        // Conexão profundidade
-  }
-
-  return { vertices, edges, poly };
-}
-
-function project3D(v, width, height) {
-  // Rotação Y
-  const cosY = Math.cos(state.rotY), sinY = Math.sin(state.rotY);
-  let x1 = v.x * cosY - v.z * sinY;
-  let z1 = v.x * sinY + v.z * cosY;
-
-  // Rotação X
-  const cosX = Math.cos(state.rotX), sinX = Math.sin(state.rotX);
-  let y2 = v.y * cosX - z1 * sinX;
-  let z2 = v.y * sinX + z1 * cosX;
-
-  const scale = 2.4;
-  return {
-    x: width / 2 + x1 * scale,
-    y: height / 2 - y2 * scale,
-    z: z2
-  };
-}
-
-function render3D() {
-  const canvas = document.getElementById("canvas3d");
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  // Grade sutil de fundo
-  ctx.strokeStyle = "#1e293b";
-  ctx.lineWidth = 1;
-  for (let x = 0; x < canvas.width; x += 30) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
-  }
-  for (let y = 0; y < canvas.height; y += 30) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
-  }
-
-  const { vertices, edges } = getModelGeometry();
-  const proj = vertices.map(v => project3D(v, canvas.width, canvas.height));
-  const showHidden = document.getElementById("showHidden3d").checked;
-
-  // Ordenar arestas por profundidade média
-  const sortedEdges = edges.map(e => ({
-    e,
-    zAvg: (proj[e[0]].z + proj[e[1]].z) / 2
-  })).sort((a, b) => a.zAvg - b.zAvg);
-
-  sortedEdges.forEach(({ e, zAvg }) => {
-    const p1 = proj[e[0]], p2 = proj[e[1]];
-    const isBack = zAvg < -5;
-    if (isBack && !showHidden) return;
-
-    ctx.beginPath();
-    ctx.moveTo(p1.x, p1.y);
-    ctx.lineTo(p2.x, p2.y);
-    if (isBack) {
-      ctx.setLineDash([5, 5]);
-      ctx.strokeStyle = "#64748b";
-      ctx.lineWidth = 1.3;
-    } else {
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.4;
-    }
-    ctx.stroke();
-  });
-  ctx.setLineDash([]);
-
-  // Eixos de referência no canto
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "12px sans-serif";
-  ctx.fillText("Arraste com o mouse para rotacionar a peça em 3D", 14, canvas.height - 12);
-}
-
-// Controle de mouse para girar o 3D
-const c3d = document.getElementById("canvas3d");
-let isDragging = false, lastX = 0, lastY = 0;
-c3d.addEventListener("mousedown", e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
-window.addEventListener("mouseup", () => isDragging = false);
-window.addEventListener("mousemove", e => {
-  if (!isDragging) return;
-  state.rotY += (e.clientX - lastX) * 0.012;
-  state.rotX += (e.clientY - lastY) * 0.012;
-  lastX = e.clientX; lastY = e.clientY;
-  render3D();
-});
-
-function setCamera(ry, rx) {
-  state.rotY = ry;
-  state.rotX = rx;
-  render3D();
-}
-
-// ================= DESENHO TÉCNICO 2D & LEGENDA PADRÃO ABNT =================
-function drawDim(ctx, x1, y1, x2, y2, offset, text, vertical = false) {
-  ctx.save();
-  ctx.strokeStyle = "#1e293b";
-  ctx.fillStyle = "#0f172a";
-  ctx.lineWidth = 0.9;
-  ctx.font = "11px Arial";
-  ctx.textAlign = "center";
-
-  if (!vertical) {
-    const cy = y1 + offset;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1); ctx.lineTo(x1, cy + (offset > 0 ? 4 : -4));
-    ctx.moveTo(x2, y2); ctx.lineTo(x2, cy + (offset > 0 ? 4 : -4));
-    ctx.moveTo(x1, cy); ctx.lineTo(x2, cy);
-    ctx.stroke();
-    ctx.fillText(text, (x1 + x2) / 2, cy - 3);
-  } else {
-    const cx = x1 + offset;
-    ctx.beginPath();
-    ctx.moveTo(x1, y1); ctx.lineTo(cx + (offset > 0 ? 4 : -4), y1);
-    ctx.moveTo(x2, y2); ctx.lineTo(cx + (offset > 0 ? 4 : -4), y2);
-    ctx.moveTo(cx, y1); ctx.lineTo(cx, y2);
-    ctx.stroke();
-    ctx.translate(cx - 4, (y1 + y2) / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText(text, 0, 0);
-  }
-  ctx.restore();
-}
-
-function renderSheet() {
-  const canvas = document.getElementById("sheetCanvas");
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
-
-  // Fundo branco da folha A4 paisagem
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, W, H);
-
-  // Margens padrão ABNT NBR 10068 (Esquerda 25mm -> ~35px, demais 7mm -> ~14px)
-  const mLeft = 36, mTop = 16, mRight = W - 16, mBottom = H - 16;
-  ctx.strokeStyle = "#000000";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(mLeft, mTop, mRight - mLeft, mBottom - mTop);
-
-  // ================= LEGENDA ABNT (CANTO INFERIOR DIREITO) =================
-  const legW = 360, legH = 115;
-  const legX = mRight - legW, legY = mBottom - legH;
-  ctx.lineWidth = 1.6;
-  ctx.strokeRect(legX, legY, legW, legH);
-
-  // Divisórias internas da legenda
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(legX, legY + 38); ctx.lineTo(mRight, legY + 38);
-  ctx.moveTo(legX, legY + 76); ctx.lineTo(mRight, legY + 76);
-  ctx.moveTo(legX + 210, legY + 38); ctx.lineTo(legX + 210, mBottom);
-  ctx.moveTo(legX + 285, legY + 76); ctx.lineTo(legX + 285, mBottom);
-  ctx.stroke();
-
-  // Textos da Legenda
-  ctx.fillStyle = "#000";
-  ctx.textAlign = "left";
-  ctx.font = "bold 9px Arial";
-  ctx.fillText("TÍTULO / PEÇA:", legX + 6, legY + 12);
-  ctx.font = "bold 13px Arial";
-  ctx.fillText((document.getElementById("metaTitulo").value || "SEM TÍTULO").toUpperCase(), legX + 6, legY + 29);
-
-  ctx.font = "bold 8px Arial";
-  ctx.fillText("ALUNO / PROJETISTA:", legX + 6, legY + 49);
-  ctx.font = "11px Arial";
-  ctx.fillText(document.getElementById("metaAluno").value || "______________________", legX + 6, legY + 67);
-
-  ctx.font = "bold 8px Arial";
-  ctx.fillText("MATERIAL / ESCALA:", legX + 216, legY + 49);
-  ctx.font = "10px Arial";
-  ctx.fillText(document.getElementById("metaMat").value || "1:1", legX + 216, legY + 67);
-
-  ctx.font = "bold 8px Arial";
-  ctx.fillText("TURMA / CURSO:", legX + 6, legY + 87);
-  ctx.font = "11px Arial";
-  ctx.fillText(document.getElementById("metaTurma").value || "______________________", legX + 6, legY + 105);
-
-  ctx.font = "bold 8px Arial";
-  ctx.fillText("DATA:", legX + 216, legY + 87);
-  ctx.font = "10px Arial";
-  ctx.fillText(document.getElementById("metaData").value, legX + 216, legY + 105);
-
-  ctx.font = "bold 8px Arial";
-  ctx.fillText("FOLHA:", legX + 291, legY + 87);
-  ctx.font = "10px Arial";
-  ctx.fillText(document.getElementById("metaNum").value, legX + 291, legY + 105);
-
-  // Símbolo do 1º Diedro (ABNT) acima da legenda
-  const symX = legX + 35, symY = legY - 22;
-  ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  ctx.moveTo(symX - 18, symY - 6); ctx.lineTo(symX + 4, symY - 11);
-  ctx.lineTo(symX + 4, symY + 11); ctx.lineTo(symX - 18, symY + 6); ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath(); ctx.arc(symX + 22, symY, 11, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(symX + 22, symY, 6, 0, Math.PI * 2); ctx.stroke();
-  ctx.font = "9px Arial";
-  ctx.fillText("1º DIEDRO (NBR 10067)", symX + 42, symY + 3);
-
-  // ================= PROJEÇÕES ORTOGONAIS (1º DIEDRO) =================
-  const { L, H: pH, P, feature, cutW, cutH } = state;
-  const { poly } = getModelGeometry();
-  const s = 1.85; // Escala visual na folha
-
-  // Origem da Vista Frontal (VF) - Canto superior esquerdo da área útil
-  const vfX = mLeft + 75;
-  const vfY = mTop + 65;
-
-  // 1. VISTA FRONTAL (VF)
-  ctx.strokeStyle = "#000";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  poly.forEach((pt, idx) => {
-    const px = vfX + pt[0] * s;
-    const py = vfY + (pH - pt[1]) * s;
-    if (idx === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  });
-  ctx.closePath();
-  ctx.stroke();
-
-  ctx.fillStyle = "#334155";
-  ctx.font = "bold 10px Arial";
-  ctx.fillText("VISTA FRONTAL", vfX, vfY - 24);
-
-  // Cotas da Vista Frontal
-  drawDim(ctx, vfX, vfY + pH * s, vfX + L * s, vfY + pH * s, 22, `${L}`, false);
-  drawDim(ctx, vfX, vfY, vfX, vfY + pH * s, -22, `${pH}`, true);
-
-  // 2. VISTA SUPERIOR (VS) — Abaixo da VF (1º Diedro)
-  const vsX = vfX;
-  const vsY = vfY + pH * s + 65;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(vsX, vsY, L * s, P * s);
-
-  // Linhas internas da Vista Superior
-  if (feature === "step" || feature === "lshape" || feature === "chamfer") {
-    const edgeX = vsX + (L - cutW) * s;
-    ctx.beginPath();
-    ctx.moveTo(edgeX, vsY);
-    ctx.lineTo(edgeX, vsY + P * s);
-    ctx.stroke();
-    drawDim(ctx, edgeX, vsY, vsX + L * s, vsY, -12, `${cutW}`, false);
-  } else if (feature === "slot") {
-    const x1 = vsX + ((L - cutW) / 2) * s;
-    const x2 = x1 + cutW * s;
-    ctx.beginPath();
-    ctx.moveTo(x1, vsY); ctx.lineTo(x1, vsY + P * s);
-    ctx.moveTo(x2, vsY); ctx.lineTo(x2, vsY + P * s);
-    ctx.stroke();
-    drawDim(ctx, x1, vsY, x2, vsY, -12, `${cutW}`, false);
-  }
-
-  ctx.fillText("VISTA SUPERIOR", vsX, vsY + P * s + 34);
-  drawDim(ctx, vsX, vsY, vsX, vsY + P * s, -22, `${P}`, true);
-
-  // 3. VISTA LATERAL ESQUERDA (VLE) — À direita da VF (1º Diedro)
-  const vleX = vfX + L * s + 75;
-  const vleY = vfY;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(vleX, vleY, P * s, pH * s);
-
-  if (feature !== "box") {
-    const lineY = vleY + cutH * s;
-    ctx.beginPath();
-    if (feature === "slot") {
-      // Rasgo central fica oculto na vista lateral -> linha tracejada!
-      ctx.setLineDash([5, 4]);
-      ctx.lineWidth = 1.3;
-    }
-    ctx.moveTo(vleX, lineY);
-    ctx.lineTo(vleX + P * s, lineY);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    drawDim(ctx, vleX + P * s, vleY, vleX + P * s, lineY, 20, `${cutH}`, true);
-  }
-
-  ctx.fillText("VISTA LATERAL ESQ.", vleX, vleY - 24);
-}
-
-function renderAll() {
-  render3D();
-  renderSheet();
-}
-
-function exportPNG() {
-  const canvas = document.getElementById("sheetCanvas");
-  const link = document.createElement("a");
-  const titulo = (document.getElementById("metaTitulo").value || "desenho_abnt").toLowerCase().replace(/\s+/g, "_");
-  link.download = `${titulo}_1_diedro.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
-}
-
-// Inicialização
-loadChallenge();
- // ROTAÇÃO POR TOQUE NO CELULAR E MOUSE NO PC
-function ativarArraste3D(canvasId, sliderId, funcaoDesenhar) {
-  const canvas = document.getElementById(canvasId);
-  const slider = document.getElementById(sliderId);
-  if (!canvas || !slider) return;
-
-  let arrastando = false;
-  let ultimoX = 0;
-
-  canvas.style.touchAction = 'none';
-
-  canvas.addEventListener('touchstart', function(e) {
-    if (e.touches.length === 1) {
-      arrastando = true;
-      ultimoX = e.touches[0].clientX;
-    }
-  }, { passive: true });
-
-  canvas.addEventListener('touchmove', function(e) {
-    if (!arrastando || e.touches.length !== 1) return;
-    e.preventDefault();
-    const xAtual = e.touches[0].clientX;
-    const deltaX = xAtual - ultimoX;
-    ultimoX = xAtual;
-
-    let angulo = parseFloat(slider.value) + deltaX * 0.6;
-    if (angulo > 180) angulo -= 360;
-    if (angulo < -180) angulo += 360;
-
-    slider.value = Math.round(angulo);
-    funcaoDesenhar();
-  }, { passive: false });
-
-  canvas.addEventListener('touchend', function() {
-    arrastando = false;
-  });
-
-  canvas.addEventListener('mousedown', function(e) {
-    arrastando = true;
-    ultimoX = e.clientX;
-  });
-
-  window.addEventListener('mousemove', function(e) {
-    if (!arrastando) return;
-    const deltaX = e.clientX - ultimoX;
-    ultimoX = e.clientX;
-
-    let angulo = parseFloat(slider.value) + deltaX * 0.6;
-    if (angulo > 180) angulo -= 360;
-    if (angulo < -180) angulo += 360;
-
-    slider.value = Math.round(angulo);
-    funcaoDesenhar();
-  });
-
-  window.addEventListener('mouseup', function() {
-    arrastando = false;
-  });
-}
-
-ativarArraste3D('guideCanvas', 'guideAngle', drawGuideCanvas);
-ativarArraste3D('modelCanvas', 'modelRot', updateModel);
-</script>
-</body>
-</html>
-
-</script>
-</body>
-</html>
+  <!-- ABA 2: MODELAGEM 3D GUIADA -->
+  <section id="tab-3d" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Desafios de Modelagem 3D Paramétrica</h2>
+        <p>Selecione uma Ordem de Serviço (OS) abaixo e ajuste os parâmetros da peça até atingir as dimensões exigidas no projeto.</p>
+        <div class="control-row">
+          <label><span>Selecionar Desafio / Peça</span></label>
+          <select id="challengeSelect" onchange="loadChallenge()">
+            <option value="0">Desafio 1: Bloco com Rebaixo (80 x 50 x 40 mm | Rebaixo 25 mm)</option>
+            <option value="1">Desafio 2: Cantoneira em L (90 x 60 x 45 mm | Aba 20 mm)</option>
+            <option value="2">Desafio 3: Mancal Furado (75 x 55 x 40 mm | Furo Ø 24 mm)</option>
+          </select>
+        </div>
+
+        <div class="step-box" id="challengeDesc">
+          <strong>Meta da Ordem de Serviço:</strong>
+          Modele um bloco com Comprimento (X) = 80 mm, Altura (Y) = 50 mm, Profundidade (Z) = 40 mm e altura do degrau = 25 mm.
+        </div>
+
+        <div class="control-row">
+          <label><span>Comprimento Total (X)</span><span id="valL">70 mm</span></label>
