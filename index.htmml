@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laboratório Virtual de Desenho Técnico Mecânico (Offline)</title>
+<style>
+  canvas {
+  touch-action: none; /* Faz o toque girar a peça 3D, enquanto o resto da página rola normal */
+}
+ 
+  :root {
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --panel-light: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --paper: #ffffff;
+    --ink: #0f172a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { background: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+  header {
+    background: #020617; border-bottom: 2px solid var(--accent); padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { font-size: 1.25rem; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .badge { background: var(--panel-light); color: #e2e8f0; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--border); }
+  nav {
+    display: flex; gap: 8px; background: var(--panel); padding: 10px 24px; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: 1px solid transparent; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--panel-light); }
+  .tab-btn.active { background: var(--accent-dark); color: #fff; border-color: var(--accent); }
+  main { flex: 1; padding: 20px 24px; max-width: 1440px; width: 100%; margin: 0 auto; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .card h2 { font-size: 1.05rem; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .card h3 { font-size: 0.95rem; color: #e2e8f0; }
+  p, li { font-size: 0.9rem; line-height: 1.55; color: #cbd5e1; }
+  ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .step-box {
+    background: #0f172a; border-left: 4px solid var(--accent); padding: 12px; border-radius: 6px;
+  }
+  .step-box strong { color: var(--accent); display: block; margin-bottom: 4px; }
+  .btn {
+    background: var(--accent-dark); color: #fff; border: none; padding: 9px 14px; border-radius: 6px;
+    cursor: pointer; font-weight: 600; font-size: 0.88rem; transition: 0.15s; text-align: center;
+  }
+  .btn:hover { background: var(--accent); color: #020617; }
+  .btn-secondary { background: var(--panel-light); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: #475569; color: #fff; }
+  .btn-success { background: #15803d; color: #fff; }
+  .btn-success:hover { background: var(--success); color: #020617; }
+  .btn-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  canvas {
+    background: #020617; border: 1px solid var(--border); border-radius: 8px; width: 100%; display: block;
+  }
+  .control-row { display: flex; flex-direction: column; gap: 4px; }
+  .control-row label { font-size: 0.82rem; color: var(--muted); display: flex; justify-content: space-between; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  input[type="text"], input[type="number"], select {
+    background: #0f172a; border: 1px solid var(--border); color: var(--text); padding: 8px 10px;
+    border-radius: 6px; font-size: 0.88rem; width: 100%;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .status-pill {
+    padding: 10px 12px; border-radius: 6px; font-size: 0.88rem; font-weight: 600;
+    background: #0f172a; border: 1px solid var(--border);
+  }
+  .status-ok { border-color: var(--success); color: #86efac; background: rgba(34, 197, 94, 0.1); }
+  .status-warn { border-color: var(--warning); color: #fde047; background: rgba(245, 158, 11, 0.1); }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; }
+  .line-sample { width: 36px; height: 0; border-top: 3px solid #fff; }
+  .line-hidden { border-top: 2px dashed #38bdf8; }
+  .line-center { border-top: 2px dash-dot #f59e0b; border-top-style: dashed; }
+  .sheet-preview-wrap {
+    background: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+    overflow-x: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  #abntCanvas {
+    background: #ffffff; border: 2px solid #000; max-width: 100%; height: auto;
+  }
+  footer {
+    text-align: center; padding: 14px; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 24px;
+  }
+  #modelCanvas {
+  touch-action: none;
+}
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📐 Laboratório Virtual de Desenho Técnico Mecânico</h1>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <span class="badge">1º Diedro (ABNT NBR 10067)</span>
+    <span class="badge">Legenda Padrão ABNT</span>
+    <span class="badge">Modo 100% Offline</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="openTab('tab-guia', this)">1. Guia Didático Passo a Passo</button>
+  <button class="tab-btn" onclick="openTab('tab-3d', this)">2. Desafios Guiados de Modelagem 3D</button>
+  <button class="tab-btn" onclick="openTab('tab-abnt', this)">3. Folha & Exportação Padrão ABNT</button>
+</nav>
+
+<main>
+  <!-- ABA 1: GUIA DIDÁTICO -->
+  <section id="tab-guia" class="tab-content active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Como Ler e Interpretar Vistas (1º Diedro)</h2>
+        <p>No Brasil (norma <strong>ABNT NBR 10067</strong>), utilizamos o <strong>1º Diedro</strong>. Imagine que a peça está suspensa entre o observador e o plano de projeção:</p>
+        <div class="step-box">
+          <strong>Passo 1 — Vista Frontal (Elevação)</strong>
+          É a vista principal, escolhida por mostrar o maior número de detalhes e a posição de trabalho da peça.
+        </div>
+        <div class="step-box">
+          <strong>Passo 2 — Vista Superior (Planta)</strong>
+          Observada de cima para baixo e desenhada <strong>abaixo</strong> da Vista Frontal. Mostra largura e profundidade.
+        </div>
+        <div class="step-box">
+          <strong>Passo 3 — Vista Lateral Esquerda</strong>
+          Observada da esquerda para a direita e desenhada à <strong>direita</strong> da Vista Frontal. Mostra altura e profundidade.
+        </div>
+        <h3>Tipos de Linhas (NBR 8403)</h3>
+        <div class="legend-item"><span class="line-sample"></span> <strong>Contínua Larga:</strong> Arestas e contornos visíveis.</div>
+        <div class="legend-item"><span class="line-sample line-hidden"></span> <strong>Tracejada Estreita:</strong> Arestas e furos ocultos (não visíveis).</div>
+        <div class="legend-item"><span class="line-sample" style="border-top: 2px dotted #f59e0b;"></span> <strong>Traço e Ponto:</strong> Linhas de centro e simetria.</div>
+        <div class="btn-group">
+          <button class="btn" onclick="setGuidePiece('degrau')">Peça A: Bloco Escalonado</button>
+          <button class="btn btn-secondary" onclick="setGuidePiece('furo')">Peça B: Mancal com Furo</button>
+          <button class="btn btn-secondary" onclick="setGuidePiece('rasgo')">Peça C: Guia em U</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Visualizador Sincronizado: Modelo 3D ↔ Projeções Ortogonais</h2>
+        <p>Arraste o controle de rotação ou alterne entre os passos para entender como cada face da peça 3D projeta suas linhas no plano 2D.</p>
+        <div class="control-row">
+          <label><span>Ângulo de Observação 3D</span><span id="guideAngleVal">35°</span></label>
+          <input type="range" id="guideAngle" min="-180" max="180" value="35" oninput="drawGuideCanvas()">
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="toggleHiddenLines()">Alternar Arestas Ocultas (Tracejadas)</button>
+          <button class="btn btn-secondary" onclick="toggleDimensions()">Alternar Cotas Didáticas</button>
+        </div>
+        <canvas id="guideCanvas" width="860" height="460"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 2: DESAFIOS GUIADOS DE MODELAGEM 3D -->
+  <section id="tab-3d" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Desafios Guiados — Ordem de Serviço</h2>
+        <label style="font-size:0.85rem; color:var(--muted);">Selecione a Peça da Apostila / Ordem de Serviço:</label>
+        <select id="challengeSelect" onchange="loadChallenge()">
+          <option value="0">OS-01: Bloco Base Prismático com Rebaixo</option>
+          <option value="1">OS-02: Cantoneira de Apoio em "L"</option>
+          <option value="2">OS-03: Bucha Cilíndrica Escalonada com Furo Passante</option>
+        </select>
+
+        <div id="challengeBrief" class="step-box"></div>
+
+        <h3>Parâmetros de Modelagem 3D (em mm)</h3>
+        <div class="control-row">
+          <label><span>Comprimento Total (X):</span><strong id="valL">80 mm</strong></label>
+          <input type="range" id="inpL" min="40" max="120" step="5" value="60" oninput="updateModel()">
+        </div>
+        <div class="control-row">
+          <label><span>Altura Total (Y):</span><strong id="valH">50 mm</strong></label>
+          <input type="range" id="inpH" min="30" max="90" step="5" value="40" oninput="updateModel()">
+        </div>
+        <div class="control-row">
+          <label><span>Profundidade / Largura (Z):</span><strong id="valW">40 mm</strong></label>
+          <input type="range" id="inpW" min="20" max="80" step="5" value="30" oninput="updateModel()">
+        </div>
+        <div class="control-row">
+          <label><span id="lblCut">Profundidade do Rebaixo / Furo:</span><strong id="valC">20 mm</strong></label>
+          <input type="range" id="inpC" min="10" max="60" step="5" value="15" oninput="updateModel()">
+        </div>
+
+        <div id="challengeStatus" class="status-pill status-warn">
+          Ajuste as dimensões 3D para atender exatamente às cotas da Ordem de Serviço.
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="verifyChallenge()">Validar Modelagem 3D</button>
+          <button class="btn" onclick="sendToABNT()">Enviar Peça para Folha ABNT →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Área de Modelagem 3D Interativa e Vistas Automáticas</h2>
+        <p>Gire a peça 3D para inspecionar o sólido modelado. À direita, o sistema gera automaticamente as 3 vistas ortogonais no 1º diedro em tempo real.</p>
+        <div class="control-row">
+          <label><span>Rotação Horizontal 3D</span><span id="modelRotVal">30°</span></label>
+          <input type="range" id="modelRot" min="-180" max="180" value="30" oninput="updateModel()">
+        </div>
+        <canvas id="modelCanvas" width="860" height="470"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: FOLHA E LEGENDA ABNT -->
+  <section id="tab-abnt" class="tab-content">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Preenchimento da Legenda Padrão ABNT</h2>
+        <p>Preencha os campos obrigatórios do carimbo técnico (NBR 10068 / NBR 16752) antes de exportar a prancha final da atividade.</p>
+        <div class="form-grid">
+          <div class="control-row">
+            <label>Instituição / Escola</label>
+            <input type="text" id="abntEscola" value="Escola Técnica / Oficina Mecânica" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Turma / Curso</label>
+            <input type="text" id="abntTurma" value="Mecânica Industrial — Módulo I" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Aluno(a) Responsável</label>
+            <input type="text" id="abntAluno" placeholder="Digite seu nome completo" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Professor / Instrutor</label>
+            <input type="text" id="abntProf" placeholder="Nome do docente" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Título do Desenho / Peça</label>
+            <input type="text" id="abntTitulo" value="BLOCO BASE COM REBAIXO" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Nº Ordem de Serviço / Desenho</label>
+            <input type="text" id="abntNumero" value="OS-01 / DES-2026" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Material</label>
+            <input type="text" id="abntMaterial" value="Aço SAE 1020" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Escala</label>
+            <select id="abntEscala" onchange="renderABNTSheet()">
+              <option value="1:1">1:1 (Natural)</option>
+              <option value="1:2">1:2 (Redução)</option>
+              <option value="2:1">2:1 (Ampliação)</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <label>Unidade de Medida</label>
+            <input type="text" id="abntUnidade" value="mm" oninput="renderABNTSheet()">
+          </div>
+          <div class="control-row">
+            <label>Data</label>
+            <input type="text" id="abntData" value="10/12/2026" oninput="renderABNTSheet()">
+          </div>
+        </div>
+        <div class="btn-group" style="margin-top:8px;">
+          <button class="btn btn-success" onclick="exportPNG()">⬇ Baixar Prancha ABNT (PNG Alta Resolução)</button>
+          <button class="btn" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+        </div>
+      </div>
+
+      <div class="sheet-preview-wrap">
+        <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.9rem; font-weight:600; color:var(--accent);">Pré-visualização da Prancha A4 Paisagem (Margens e Carimbo ABNT)</span>
+          <span class="badge">Diedro: 1º (Símbolo Oficial Incluído)</span>
+        </div>
+        <canvas id="abntCanvas" width="1123" height="794"></canvas>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Laboratório Virtual de Desenho Técnico Mecânico • Funciona 100% Offline em Navegadores Modernos
+</footer>
+
+<script>
+// ==================== NAVEGAÇÃO ====================
+function openTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+  if (tabId === 'tab-guia') drawGuideCanvas();
+  if (tabId === 'tab-3d') updateModel();
+  if (tabId === 'tab-abnt') renderABNTSheet();
+}
+
+// ==================== PROJEÇÃO ISOMÉTRICA AUXILIAR ====================
+function isoProject(x, y, z, angleDeg, cx, cy, scale) {
+  const rad = (angleDeg * Math.PI) / 180;
+  const rx = x * Math.cos(rad) - z * Math.sin(rad);
+  const rz = x * Math.sin(rad) + z * Math.cos(rad);
+  const sx = cx + (rx - rz) * 0.866 * scale;
+  const sy = cy - y * scale + (rx + rz) * 0.42 * scale;
+  return { x: sx, y: sy };
+}
+
+function drawEdge(ctx, p1, p2, color = '#f8fafc', width = 2, dashed = false) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  if (dashed) ctx.setLineDash([6, 4]);
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ==================== ABA 1: GUIA DIDÁTICO ====================
+let currentGuidePiece = 'degrau';
+let showHidden = true;
+let showDims = true;
+
+function setGuidePiece(type) {
+  currentGuidePiece = type;
+  drawGuideCanvas();
+}
+function toggleHiddenLines() { showHidden = !showHidden; drawGuideCanvas(); }
+function toggleDimensions() { showDims = !showDims; drawGuideCanvas(); }
+
+function drawGuideCanvas() {
+  const canvas = document.getElementById('guideCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const angle = parseFloat(document.getElementById('guideAngle').value);
+  document.getElementById('guideAngleVal').textContent = angle + '°';
+
+  // Divisória
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(390, 20); ctx.lineTo(390, 440); ctx.stroke();
+
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 14px Segoe UI';
+  ctx.fillText('PERSPECTIVA 3D INTERATIVA', 24, 30);
+  ctx.fillText('PROJEÇÕES ORTOGONAIS (1º DIEDRO)', 415, 30);
+
+  const cx = 195, cy = 260, sc = 2.1;
+
+  if (currentGuidePiece === 'degrau') {
+    // Bloco 80x50x40 com degrau 40x25
+    const L = 80, H = 50, W = 40, L1 = 40, H1 = 25;
+    const pts = [
+      [-L/2, 0, -W/2], [L/2, 0, -W/2], [L/2, H1, -W/2], [0, H1, -W/2], [0, H, -W/2], [-L/2, H, -W/2],
+      [-L/2, 0,  W/2], [L/2, 0,  W/2], [L/2, H1,  W/2], [0, H1,  W/2], [0, H,  W/2], [-L/2, H,  W/2]
+    ].map(p => isoProject(p[0], p[1], p[2], angle, cx, cy, sc));
+
+    const edges = [
+      [0,1],[1,2],[2,3],[3,4],[4,5],[5,0],
+      [6,7],[7,8],[8,9],[9,10],[10,11],[11,6],
+      [0,6],[1,7],[2,8],[3,9],[4,10],[5,11]
+    ];
+    edges.forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#38bdf8', 2.2));
+
+    // Vistas 2D
+    drawOrthoDegrau(ctx, 440, 75, 1.5);
+  } else if (currentGuidePiece === 'furo') {
+    const L = 70, H = 55, W = 40;
+    const pts = [
+      [-L/2, 0, -W/2], [L/2, 0, -W/2], [L/2, H, -W/2], [-L/2, H, -W/2],
+      [-L/2, 0,  W/2], [L/2, 0,  W/2], [L/2, H,  W/2], [-L/2, H,  W/2]
+    ].map(p => isoProject(p[0], p[1], p[2], angle, cx, cy, sc));
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#38bdf8', 2.2));
+    // Furo central representado
+    const cFront = isoProject(0, H/2, W/2, angle, cx, cy, sc);
+    const cBack = isoProject(0, H/2, -W/2, angle, cx, cy, sc);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cFront.x, cFront.y, 16, 0, Math.PI*2); ctx.stroke();
+    if (showHidden) {
+      ctx.setLineDash([4,4]);
+      ctx.beginPath(); ctx.arc(cBack.x, cBack.y, 16, 0, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    drawOrthoFuro(ctx, 440, 75, 1.5);
+  } else {
+    // Guia em U
+    const L = 80, H = 50, W = 40;
+    const pts = [
+      [-L/2,0,-W/2],[L/2,0,-W/2],[L/2,H,-W/2],[20,H,-W/2],[20,20,-W/2],[-20,20,-W/2],[-20,H,-W/2],[-L/2,H,-W/2],
+      [-L/2,0, W/2],[L/2,0, W/2],[L/2,H, W/2],[20,H, W/2],[20,20, W/2],[-20,20, W/2],[-20,H, W/2],[-L/2,H, W/2]
+    ].map(p => isoProject(p[0], p[1], p[2], angle, cx, cy, sc));
+    for (let i = 0; i < 8; i++) {
+      drawEdge(ctx, pts[i], pts[(i+1)%8], '#38bdf8', 2.2);
+      drawEdge(ctx, pts[i+8], pts[((i+1)%8)+8], '#38bdf8', 2.2);
+      drawEdge(ctx, pts[i], pts[i+8], '#38bdf8', 2.2);
+    }
+    drawOrthoRasgo(ctx, 440, 75, 1.5);
+  }
+}
+
+function drawDimLine(ctx, x1, y1, x2, y2, text, offset = 16, vertical = false) {
+  if (!showDims) return;
+  ctx.save();
+  ctx.strokeStyle = '#94a3b8';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '11px Segoe UI';
+  ctx.lineWidth = 1;
+  if (!vertical) {
+    const yy = y1 + offset;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1, yy+4);
+    ctx.moveTo(x2, y2); ctx.lineTo(x2, yy+4);
+    ctx.moveTo(x1, yy); ctx.lineTo(x2, yy); ctx.stroke();
+    ctx.fillText(text, (x1+x2)/2 - 14, yy - 4);
+  } else {
+    const xx = x1 + offset;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(xx+4, y1);
+    ctx.moveTo(x2, y2); ctx.lineTo(xx+4, y2);
+    ctx.moveTo(xx, y1); ctx.lineTo(xx, y2); ctx.stroke();
+    ctx.fillText(text, xx + 5, (y1+y2)/2 + 4);
+  }
+  ctx.restore();
+}
+
+function drawOrthoDegrau(ctx, ox, oy, s) {
+  const L = 80*s, H = 50*s, W = 40*s, L1 = 40*s, H1 = 25*s;
+  // Vista Frontal
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText('Vista Frontal', ox, oy - 8);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy); ctx.lineTo(ox+L1, oy); ctx.lineTo(ox+L1, oy+H-H1);
+  ctx.lineTo(ox+L, oy+H-H1); ctx.lineTo(ox+L, oy+H); ctx.lineTo(ox, oy+H); ctx.closePath(); ctx.stroke();
+  drawDimLine(ctx, ox, oy+H, ox+L, oy+H, '80 mm', 16, false);
+
+  // Vista Superior (abaixo)
+  const sy = oy + H + 55;
+  ctx.fillText('Vista Superior', ox, sy - 8);
+  ctx.strokeRect(ox, sy, L, W);
+  ctx.beginPath(); ctx.moveTo(ox+L1, sy); ctx.lineTo(ox+L1, sy+W); ctx.stroke();
+  drawDimLine(ctx, ox+L, sy, ox+L, sy+W, '40 mm', 12, true);
+
+  // Vista Lateral Esquerda (à direita)
+  const lx = ox + L + 75;
+  ctx.fillText('Vista Lat. Esquerda', lx, oy - 8);
+  ctx.strokeRect(lx, oy, W, H);
+  ctx.beginPath(); ctx.moveTo(lx, oy+H-H1); ctx.lineTo(lx+W, oy+H-H1); ctx.stroke();
+  drawDimLine(ctx, lx+W, oy, lx+W, oy+H, '50 mm', 12, true);
+}
+
+function drawOrthoFuro(ctx, ox, oy, s) {
+  const L = 70*s, H = 55*s, W = 40*s, r = 12*s;
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText('Vista Frontal', ox, oy - 8);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+  ctx.strokeRect(ox, oy, L, H);
+  ctx.beginPath(); ctx.arc(ox+L/2, oy+H/2, r, 0, Math.PI*2); ctx.stroke();
+  // Linhas de centro
+  ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.2; ctx.setLineDash([8,3,2,3]);
+  ctx.beginPath();
+  ctx.moveTo(ox+L/2-r-6, oy+H/2); ctx.lineTo(ox+L/2+r+6, oy+H/2);
+  ctx.moveTo(ox+L/2, oy+H/2-r-6); ctx.lineTo(ox+L/2, oy+H/2+r+6);
+  ctx.stroke(); ctx.setLineDash([]);
+
+  // Superior
+  const sy = oy + H + 55;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+  ctx.fillText('Vista Superior', ox, sy - 8);
+  ctx.strokeRect(ox, sy, L, W);
+  if (showHidden) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(ox+L/2-r, sy); ctx.lineTo(ox+L/2-r, sy+W);
+    ctx.moveTo(ox+L/2+r, sy); ctx.lineTo(ox+L/2+r, sy+W);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  drawDimLine(ctx, ox, oy+H, ox+L, oy+H, '70 mm', 16, false);
+
+  // Lateral Esquerda
+  const lx = ox + L + 75;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+  ctx.fillText('Vista Lat. Esquerda', lx, oy - 8);
+  ctx.strokeRect(lx, oy, W, H);
+  if (showHidden) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(lx, oy+H/2-r); ctx.lineTo(lx+W, oy+H/2-r);
+    ctx.moveTo(lx, oy+H/2+r); ctx.lineTo(lx+W, oy+H/2+r);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  drawDimLine(ctx, lx+W, oy, lx+W, oy+H, '55 mm', 12, true);
+}
+
+function drawOrthoRasgo(ctx, ox, oy, s) {
+  const L = 80*s, H = 50*s, W = 40*s, gap = 20*s, depth = 30*s;
+  ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 12px Segoe UI';
+  ctx.fillText('Vista Frontal', ox, oy - 8);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy); ctx.lineTo(ox+gap, oy); ctx.lineTo(ox+gap, oy+depth);
+  ctx.lineTo(ox+L-gap, oy+depth); ctx.lineTo(ox+L-gap, oy); ctx.lineTo(ox+L, oy);
+  ctx.lineTo(ox+L, oy+H); ctx.lineTo(ox, oy+H); ctx.closePath(); ctx.stroke();
+  drawDimLine(ctx, ox, oy+H, ox+L, oy+H, '80 mm', 16, false);
+
+  // Superior
+  const sy = oy + H + 55;
+  ctx.fillText('Vista Superior', ox, sy - 8);
+  ctx.strokeRect(ox, sy, L, W);
+  ctx.beginPath();
+  ctx.moveTo(ox+gap, sy); ctx.lineTo(ox+gap, sy+W);
+  ctx.moveTo(ox+L-gap, sy); ctx.lineTo(ox+L-gap, sy+W);
+  ctx.stroke();
+
+  // Lateral Esquerda
+  const lx = ox + L + 75;
+  ctx.fillText('Vista Lat. Esquerda', lx, oy - 8);
+  ctx.strokeRect(lx, oy, W, H);
+  if (showHidden) {
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.moveTo(lx, oy+depth); ctx.lineTo(lx+W, oy+depth); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  drawDimLine(ctx, lx+W, oy, lx+W, oy+H, '50 mm', 12, true);
+}
+
+// ==================== ABA 2: DESAFIOS GUIADOS 3D ====================
+const challenges = [
+  {
+    code: 'OS-01',
+    title: 'BLOCO BASE PRISMÁTICO COM REBAIXO',
+    desc: 'Modele o bloco prismático conforme a Ordem de Serviço OS-01: Comprimento (X) = 90 mm, Altura (Y) = 50 mm, Profundidade (Z) = 40 mm e Altura do Rebaixo = 25 mm.',
+    cutLabel: 'Altura do Rebaixo (mm):',
+    target: { L: 90, H: 50, W: 40, C: 25 }
+  },
+  {
+    code: 'OS-02',
+    title: 'CANTONEIRA DE APOIO EM L',
+    desc: 'Modele a cantoneira estrutural OS-02: Comprimento (X) = 75 mm, Altura (Y) = 65 mm, Largura (Z) = 45 mm e Espessura da Aba = 15 mm.',
+    cutLabel: 'Espessura da Aba (mm):',
+    target: { L: 75, H: 65, W: 45, C: 15 }
+  },
+  {
+    code: 'OS-03',
+    title: 'MANCAL COM FURO PASSANTE',
+    desc: 'Modele o mancal OS-03: Comprimento (X) = 80 mm, Altura (Y) = 60 mm, Profundidade (Z) = 35 mm e Diâmetro do Furo = 30 mm.',
+    cutLabel: 'Diâmetro do Furo (mm):',
+    target: { L: 80, H: 60, W: 35, C: 30 }
+  }
+];
+
+function loadChallenge() {
+  const idx = parseInt(document.getElementById('challengeSelect').value);
+  const ch = challenges[idx];
+  document.getElementById('challengeBrief').innerHTML = `<strong>${ch.code} — ${ch.title}</strong>${ch.desc}`;
+  document.getElementById('lblCut').textContent = ch.cutLabel;
+  document.getElementById('challengeStatus').className = 'status-pill status-warn';
+  document.getElementById('challengeStatus').textContent = 'Ajuste os controles deslizantes para atingir as medidas da OS.';
+  updateModel();
+}
+
+function getModelParams() {
+  return {
+    idx: parseInt(document.getElementById('challengeSelect').value),
+    L: parseInt(document.getElementById('inpL').value),
+    H: parseInt(document.getElementById('inpH').value),
+    W: parseInt(document.getElementById('inpW').value),
+    C: parseInt(document.getElementById('inpC').value),
+    rot: parseInt(document.getElementById('modelRot').value)
+  };
+}
+
+function updateModel() {
+  const p = getModelParams();
+  document.getElementById('valL').textContent = p.L + ' mm';
+  document.getElementById('valH').textContent = p.H + ' mm';
+  document.getElementById('valW').textContent = p.W + ' mm';
+  document.getElementById('valC').textContent = p.C + ' mm';
+  document.getElementById('modelRotVal').textContent = p.rot + '°';
+
+  const canvas = document.getElementById('modelCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(390, 20); ctx.lineTo(390, 450); ctx.stroke();
+
+  ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 14px Segoe UI';
+  ctx.fillText('SÓLIDO 3D PARAMÉTRICO', 24, 30);
+  ctx.fillText('VISTAS ORTOGONAIS GERADAS (1º DIEDRO)', 415, 30);
+
+  const cx = 195, cy = 275, sc = 1.75;
+  const L = p.L, H = p.H, W = p.W, C = Math.min(p.C, H - 5, L - 10);
+
+  if (p.idx === 0) {
+    // Bloco com rebaixo
+    const L1 = L / 2;
+    const pts = [
+      [-L/2,0,-W/2],[L/2,0,-W/2],[L/2,C,-W/2],[0,C,-W/2],[0,H,-W/2],[-L/2,H,-W/2],
+      [-L/2,0, W/2],[L/2,0, W/2],[L/2,C, W/2],[0,C, W/2],[0,H, W/2],[-L/2,H, W/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], p.rot, cx, cy, sc));
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#22c55e', 2.3));
+  } else if (p.idx === 1) {
+    // Cantoneira em L
+    const pts = [
+      [-L/2,0,-W/2],[L/2,0,-W/2],[L/2,C,-W/2],[-L/2+C,C,-W/2],[-L/2+C,H,-W/2],[-L/2,H,-W/2],
+      [-L/2,0, W/2],[L/2,0, W/2],[L/2,C, W/2],[-L/2+C,C, W/2],[-L/2+C,H, W/2],[-L/2,H, W/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], p.rot, cx, cy, sc));
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#22c55e', 2.3));
+  } else {
+    // Mancal com furo
+    const pts = [
+      [-L/2,0,-W/2],[L/2,0,-W/2],[L/2,H,-W/2],[-L/2,H,-W/2],
+      [-L/2,0, W/2],[L/2,0, W/2],[L/2,H, W/2],[-L/2,H, W/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], p.rot, cx, cy, sc));
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#22c55e', 2.3));
+    const cF = isoProject(0, H/2, W/2, p.rot, cx, cy, sc);
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(cF.x, cF.y, (C/2)*sc*0.8, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // Renderizar vistas 2D à direita
+  renderParametricViews(ctx, p, 435, 75, 1.45, '#ffffff', '#38bdf8', '#f59e0b', true);
+}
+
+function renderParametricViews(ctx, p, ox, oy, s, mainColor, hiddenColor, centerColor, darkBg) {
+  const L = p.L * s, H = p.H * s, W = p.W * s, C = Math.min(p.C, p.H - 5, p.L - 10) * s;
+  ctx.save();
+  ctx.fillStyle = darkBg ? '#94a3b8' : '#0f172a';
+  ctx.font = 'bold 11px Segoe UI';
+  ctx.fillText('VISTA FRONTAL', ox, oy - 8);
+  ctx.strokeStyle = mainColor; ctx.lineWidth = 2.2;
+
+  if (p.idx === 0) {
+    // Bloco com rebaixo
+    ctx.beginPath();
+    ctx.moveTo(ox, oy); ctx.lineTo(ox+L/2, oy); ctx.lineTo(ox+L/2, oy+H-C);
+    ctx.lineTo(ox+L, oy+H-C); ctx.lineTo(ox+L, oy+H); ctx.lineTo(ox, oy+H); ctx.closePath(); ctx.stroke();
+
+    const sy = oy + H + 48;
+    ctx.fillText('VISTA SUPERIOR', ox, sy - 8);
+    ctx.strokeRect(ox, sy, L, W);
+    ctx.beginPath(); ctx.moveTo(ox+L/2, sy); ctx.lineTo(ox+L/2, sy+W); ctx.stroke();
+
+    const lx = ox + L + 65;
+    ctx.fillText('VISTA LAT. ESQUERDA', lx, oy - 8);
+    ctx.strokeRect(lx, oy, W, H);
+    ctx.beginPath(); ctx.moveTo(lx, oy+H-C); ctx.lineTo(lx+W, oy+H-C); ctx.stroke();
+  } else if (p.idx === 1) {
+    // Cantoneira em L
+    ctx.beginPath();
+    ctx.moveTo(ox, oy); ctx.lineTo(ox+C, oy); ctx.lineTo(ox+C, oy+H-C);
+    ctx.lineTo(ox+L, oy+H-C); ctx.lineTo(ox+L, oy+H); ctx.lineTo(ox, oy+H); ctx.closePath(); ctx.stroke();
+
+    const sy = oy + H + 48;
+    ctx.fillText('VISTA SUPERIOR', ox, sy - 8);
+    ctx.strokeRect(ox, sy, L, W);
+    ctx.beginPath(); ctx.moveTo(ox+C, sy); ctx.lineTo(ox+C, sy+W); ctx.stroke();
+
+    const lx = ox + L + 65;
+    ctx.fillText('VISTA LAT. ESQUERDA', lx, oy - 8);
+    ctx.strokeRect(lx, oy, W, H);
+    ctx.beginPath(); ctx.moveTo(lx, oy+H-C); ctx.lineTo(lx+W, oy+H-C); ctx.stroke();
+  } else {
+    // Mancal com furo
+    const r = C / 2;
+    ctx.strokeRect(ox, oy, L, H);
+    ctx.beginPath(); ctx.arc(ox+L/2, oy+H/2, r, 0, Math.PI*2); ctx.stroke();
+
+    ctx.strokeStyle = centerColor; ctx.lineWidth = 1.1; ctx.setLineDash([7,3,2,3]);
+    ctx.beginPath();
+    ctx.moveTo(ox+L/2-r-5, oy+H/2); ctx.lineTo(ox+L/2+r+5, oy+H/2);
+    ctx.moveTo(ox+L/2, oy+H/2-r-5); ctx.lineTo(ox+L/2, oy+H/2+r+5);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const sy = oy + H + 48;
+    ctx.strokeStyle = mainColor; ctx.lineWidth = 2.2;
+    ctx.fillText('VISTA SUPERIOR', ox, sy - 8);
+    ctx.strokeRect(ox, sy, L, W);
+    ctx.strokeStyle = hiddenColor; ctx.lineWidth = 1.6; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(ox+L/2-r, sy); ctx.lineTo(ox+L/2-r, sy+W);
+    ctx.moveTo(ox+L/2+r, sy); ctx.lineTo(ox+L/2+r, sy+W);
+    ctx.stroke(); ctx.setLineDash([]);
+
+    const lx = ox + L + 65;
+    ctx.strokeStyle = mainColor; ctx.lineWidth = 2.2;
+    ctx.fillText('VISTA LAT. ESQUERDA', lx, oy - 8);
+    ctx.strokeRect(lx, oy, W, H);
+    ctx.strokeStyle = hiddenColor; ctx.lineWidth = 1.6; ctx.setLineDash([5,4]);
+    ctx.beginPath();
+    ctx.moveTo(lx, oy+H/2-r); ctx.lineTo(lx+W, oy+H/2-r);
+    ctx.moveTo(lx, oy+H/2+r); ctx.lineTo(lx+W, oy+H/2+r);
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // Cotas principais na folha
+  ctx.fillStyle = darkBg ? '#e2e8f0' : '#0f172a';
+  ctx.font = '11px Segoe UI';
+  ctx.fillText(`Cotas: X=${p.L}mm | Y=${p.H}mm | Z=${p.W}mm | Detalhe=${p.C}mm`, ox, oy + H + W + 80);
+  ctx.restore();
+}
+
+function verifyChallenge() {
+  const p = getModelParams();
+  const t = challenges[p.idx].target;
+  const st = document.getElementById('challengeStatus');
+  if (p.L === t.L && p.H === t.H && p.W === t.W && p.C === t.C) {
+    st.className = 'status-pill status-ok';
+    st.textContent = `✔ Parabéns! Modelagem 3D aprovada conforme ${challenges[p.idx].code}. Você já pode enviar para a folha ABNT.`;
+  } else {
+    st.className = 'status-pill status-warn';
+    st.textContent = `⚠ Medidas divergentes da OS. Meta: X=${t.L}mm, Y=${t.H}mm, Z=${t.W}mm, Detalhe=${t.C}mm.`;
+  }
+}
+
+function sendToABNT() {
+  const p = getModelParams();
+  const ch = challenges[p.idx];
+  document.getElementById('abntTitulo').value = ch.title;
+  document.getElementById('abntNumero').value = ch.code + ' / DES-2026';
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  openTab('tab-abnt', tabBtns[2]);
+}
+
+// ==================== ABA 3: FOLHA E LEGENDA ABNT ====================
+function drawFirstAngleSymbol(ctx, cx, cy) {
+  ctx.save();
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 1.4;
+  // Tronco de cone (vista frontal)
+  ctx.beginPath();
+  ctx.moveTo(cx - 26, cy - 7);
+  ctx.lineTo(cx - 8, cy - 13);
+  ctx.lineTo(cx - 8, cy + 13);
+  ctx.lineTo(cx - 26, cy + 7);
+  ctx.closePath();
+  ctx.stroke();
+  // Círculos concêntricos à direita (1º diedro)
+  ctx.beginPath(); ctx.arc(cx + 12, cy, 13, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx + 12, cy, 7, 0, Math.PI * 2); ctx.stroke();
+  // Linhas de centro
+  ctx.setLineDash([5, 2, 1, 2]);
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy); ctx.lineTo(cx + 29, cy);
+  ctx.moveTo(cx + 12, cy - 17); ctx.lineTo(cx + 12, cy + 17);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function renderABNTSheet() {
+  const canvas = document.getElementById('abntCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // Fundo branco folha A4 paisagem
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  // Margens ABNT NBR 10068 (Esquerda 25mm -> 60px, outras 7mm -> 20px)
+  const mLeft = 65, mTop = 22, mRight = W - 22, mBottom = H - 22;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.6;
+  ctx.strokeRect(mLeft, mTop, mRight - mLeft, mBottom - mTop);
+
+  // Marcas de centro nas margens
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo((mLeft+mRight)/2, mTop); ctx.lineTo((mLeft+mRight)/2, mTop+10);
+  ctx.moveTo((mLeft+mRight)/2, mBottom); ctx.lineTo((mLeft+mRight)/2, mBottom-10);
+  ctx.moveTo(mLeft, (mTop+mBottom)/2); ctx.lineTo(mLeft+10, (mTop+mBottom)/2);
+  ctx.moveTo(mRight, (mTop+mBottom)/2); ctx.lineTo(mRight-10, (mTop+mBottom)/2);
+  ctx.stroke();
+
+  // Desenhar Vistas Ortogonais na área útil
+  const p = getModelParams();
+  let scaleFactor = 2.2;
+  const esc = document.getElementById('abntEscala').value;
+  if (esc === '1:2') scaleFactor = 1.3;
+  if (esc === '2:1') scaleFactor = 2.8;
+
+  renderParametricViews(ctx, p, mLeft + 75, mTop + 85, scaleFactor, '#0f172a', '#334155', '#64748b', false);
+
+  // Perspectiva Isométrica auxiliar no canto superior direito
+  ctx.save();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px Segoe UI';
+  ctx.fillText('PERSPECTIVA ISOMÉTRICA (SEM ESCALA)', mRight - 270, mTop + 32);
+  const icx = mRight - 155, icy = mTop + 165, isc = 1.25;
+  const L = p.L, H_p = p.H, W_p = p.W, C = Math.min(p.C, H_p - 5, L - 10);
+  if (p.idx === 0) {
+    const pts = [
+      [-L/2,0,-W_p/2],[L/2,0,-W_p/2],[L/2,C,-W_p/2],[0,C,-W_p/2],[0,H_p,-W_p/2],[-L/2,H_p,-W_p/2],
+      [-L/2,0, W_p/2],[L/2,0, W_p/2],[L/2,C, W_p/2],[0,C, W_p/2],[0,H_p, W_p/2],[-L/2,H_p, W_p/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], 30, icx, icy, isc));
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#0f172a', 1.6));
+  } else if (p.idx === 1) {
+    const pts = [
+      [-L/2,0,-W_p/2],[L/2,0,-W_p/2],[L/2,C,-W_p/2],[-L/2+C,C,-W_p/2],[-L/2+C,H_p,-W_p/2],[-L/2,H_p,-W_p/2],
+      [-L/2,0, W_p/2],[L/2,0, W_p/2],[L/2,C, W_p/2],[-L/2+C,C, W_p/2],[-L/2+C,H_p, W_p/2],[-L/2,H_p, W_p/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], 30, icx, icy, isc));
+    [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[6,7],[7,8],[8,9],[9,10],[10,11],[11,6],[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#0f172a', 1.6));
+  } else {
+    const pts = [
+      [-L/2,0,-W_p/2],[L/2,0,-W_p/2],[L/2,H_p,-W_p/2],[-L/2,H_p,-W_p/2],
+      [-L/2,0, W_p/2],[L/2,0, W_p/2],[L/2,H_p, W_p/2],[-L/2,H_p, W_p/2]
+    ].map(pt => isoProject(pt[0], pt[1], pt[2], 30, icx, icy, isc));
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]]
+      .forEach(e => drawEdge(ctx, pts[e[0]], pts[e[1]], '#0f172a', 1.6));
+  }
+  ctx.restore();
+
+  // ==================== LEGENDA PADRÃO ABNT (CANTO INFERIOR DIREITO) ====================
+  const legW = 540, legH = 148;
+  const lx = mRight - legW, ly = mBottom - legH;
+  ctx.strokeStyle = '#0f172a';
+  ctx.lineWidth = 2.2;
+  ctx.strokeRect(lx, ly, legW, legH);
+
+  // Linhas internas da legenda
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  // Horizontais
+  ctx.moveTo(lx, ly + 36); ctx.lineTo(mRight, ly + 36);
+  ctx.moveTo(lx, ly + 74); ctx.lineTo(mRight, ly + 74);
+  ctx.moveTo(lx, ly + 111); ctx.lineTo(mRight, ly + 111);
+  // Verticais
+  ctx.moveTo(lx + 270, ly); ctx.lineTo(lx + 270, mBottom);
+  ctx.moveTo(lx + 410, ly + 36); ctx.lineTo(lx + 410, mBottom);
+  ctx.stroke();
+
+  // Textos da legenda
+  const escola = document.getElementById('abntEscola').value || '—';
+  const turma = document.getElementById('abntTurma').value || '—';
+  const aluno = document.getElementById('abntAluno').value || '(Não preenchido)';
+  const prof = document.getElementById('abntProf').value || '(Não preenchido)';
+  const titulo = document.getElementById('abntTitulo').value || 'PEÇA MECÂNICA';
+  const num = document.getElementById('abntNumero').value || 'DES-001';
+  const mat = document.getElementById('abntMaterial').value || 'Aço SAE 1020';
+  const unid = document.getElementById('abntUnidade').value || 'mm';
+  const data = document.getElementById('abntData').value || '';
+
+  function cellText(label, val, x, y, boldVal = false) {
+    ctx.fillStyle = '#475569'; ctx.font = 'bold 9px Segoe UI';
+    ctx.fillText(label.toUpperCase(), x + 6, y + 12);
+    ctx.fillStyle = '#0f172a'; ctx.font = (boldVal ? 'bold 12px' : '11px') + ' Segoe UI';
+    ctx.fillText(val, x + 6, y + 28);
+  }
+
+  cellText('Instituição / Empresa', escola, lx, ly, true);
+  cellText('Título / Denominação da Peça', titulo, lx + 270, ly, true);
+
+  cellText('Aluno(a) / Desenhista', aluno, lx, ly + 36);
+  cellText('Material', mat, lx + 270, ly + 36);
+  cellText('Escala', esc, lx + 410, ly + 36, true);
+
+  cellText('Professor / Visto', prof, lx, ly + 74);
+  cellText('Turma / Curso', turma, lx + 270, ly + 74);
+  cellText('Unidade / Data', `${unid} • ${data}`, lx + 410, ly + 74);
+
+  cellText('Nº Desenho / Ordem de Serviço', num, lx, ly + 111, true);
+  ctx.fillStyle = '#475569'; ctx.font = 'bold 9px Segoe UI';
+  ctx.fillText('DIEDRO (ABNT)', lx + 276, ly + 123);
+  drawFirstAngleSymbol(ctx, lx + 355, ly + 130);
+  cellText('Formato / Folha', 'A4 • 1/1', lx + 410, ly + 111, true);
+}
+
+function exportPNG() {
+  renderABNTSheet();
+  const canvas = document.getElementById('abntCanvas');
+  const link = document.createElement('a');
+  const num = (document.getElementById('abntNumero').value || 'prancha_abnt').replace(/[^a-zA-Z0-9_-]/g, '_');
+  link.download = `Desenho_Tecnico_${num}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// Inicialização
+drawGuideCanvas();
+loadChallenge();
+renderABNTSheet();
+// ==================== ROTAÇÃO POR TOQUE (CELULAR) E MOUSE (PC) ====================
+function ativarArraste3D(canvasId, sliderId, funcaoDesenhar) {
+  const canvas = document.getElementById(canvasId);
+  const slider = document.getElementById(sliderId);
+  if (!canvas || !slider) return;
+
+  let arrastando = false;
+  let ultimoX = 0;
+
+  canvas.style.touchAction = 'none'; // Permite girar no celular sem rolar a página
+  canvas.style.cursor = 'grab';
+
+  canvas.addEventListener('pointerdown', (e) => {
+    arrastando = true;
+    ultimoX = e.clientX;
+    canvas.style.cursor = 'grabbing';
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!arrastando) return;
+    const deltaX = e.clientX - ultimoX;
+    ultimoX = e.clientX;
+
+    let anguloAtual = parseFloat(slider.value) + deltaX * 0.6;
+    if (anguloAtual > 180) anguloAtual -= 360;
+    if (anguloAtual < -180) anguloAtual += 360;
+
+    slider.value = Math.round(anguloAtual);
+    funcaoDesenhar();
+  });
+
+  const pararArraste = () => {
+    arrastando = false;
+    canvas.style.cursor = 'grab';
+  };
+
+  canvas.addEventListener('pointerup', pararArraste);
+  canvas.addEventListener('pointercancel', pararArraste);
+}
+
+// Ativa a rotação nas duas abas (Guia e Modelagem 3D)
+ativarArraste3D('guideCanvas', 'guideAngle', drawGuideCanvas);
+ativarArraste3D('modelCanvas', 'modelRot', updateModel);
+
+</script>
+</body>
+</html>
