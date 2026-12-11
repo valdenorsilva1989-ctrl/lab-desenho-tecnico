@@ -678,6 +678,69 @@ function exportPNG() {
 
 // Inicialização
 loadChallenge();
+  // ROTAÇÃO POR TOQUE NO CELULAR E MOUSE NO PC
+function ativarArraste3D(canvasId, sliderId, funcaoDesenhar) {
+  const canvas = document.getElementById(canvasId);
+  const slider = document.getElementById(sliderId);
+  if (!canvas || !slider) return;
+
+  let arrastando = false;
+  let ultimoX = 0;
+
+  canvas.style.touchAction = 'none';
+
+  canvas.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 1) {
+      arrastando = true;
+      ultimoX = e.touches[0].clientX;
+    }
+  }, { passive: true });
+
+  canvas.addEventListener('touchmove', function(e) {
+    if (!arrastando || e.touches.length !== 1) return;
+    e.preventDefault();
+    const xAtual = e.touches[0].clientX;
+    const deltaX = xAtual - ultimoX;
+    ultimoX = xAtual;
+
+    let angulo = parseFloat(slider.value) + deltaX * 0.6;
+    if (angulo > 180) angulo -= 360;
+    if (angulo < -180) angulo += 360;
+
+    slider.value = Math.round(angulo);
+    funcaoDesenhar();
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function() {
+    arrastando = false;
+  });
+
+  canvas.addEventListener('mousedown', function(e) {
+    arrastando = true;
+    ultimoX = e.clientX;
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (!arrastando) return;
+    const deltaX = e.clientX - ultimoX;
+    ultimoX = e.clientX;
+
+    let angulo = parseFloat(slider.value) + deltaX * 0.6;
+    if (angulo > 180) angulo -= 360;
+    if (angulo < -180) angulo += 360;
+
+    slider.value = Math.round(angulo);
+    funcaoDesenhar();
+  });
+
+  window.addEventListener('mouseup', function() {
+    arrastando = false;
+  });
+}
+
+ativarArraste3D('guideCanvas', 'guideAngle', drawGuideCanvas);
+ativarArraste3D('modelCanvas', 'modelRot', updateModel);
+
 </script>
 </body>
 </html>
